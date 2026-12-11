@@ -1,22 +1,184 @@
 <!DOCTYPE html>
-<!--
-  INCOMPLETE LEARNING EXAMPLE: this page sends no requests and tests nothing.
-  WARNING: Do NOT use the students / courses example domain. Use your own Project 1 domain.
-
-  TODO: Write fetch() calls for every endpoint in your own API (all under /api).
-  TODO: Log in with a demo account and keep the token in a JavaScript variable.
-  TODO: For every protected endpoint, test a valid, a missing, and an invalid token.
-  TODO: Show the expected and the actual status of each request on the page.
-  Open this page through nginx (http://localhost:8000/test_client.html), never as file://.
-  Adapt and cite the Module 2 example "1_Laravel/5. Bearer Token APIs/run1-5-tests/index.html".
--->
+<!-- Ref: 4. Testing REST API Server.pdf p. 15; 3. Bearer Token Authentication.pdf p. 14; module1/code/6_RestAPI/api/student_api_test.html -->
 <html lang="en">
+
 <head>
-  <meta charset="utf-8">
-  <title>API Test Client (TODO)</title>
+  <meta charset="UTF-8">
+  <title>Project Tracker API Test</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 0 10px;
+    }
+
+    pre {
+      background: #eee;
+      padding: 8px;
+      white-space: pre-wrap;
+    }
+  </style>
 </head>
+
 <body>
-  <h1>API Test Client</h1>
-  <p>TODO: implement your test client. No tests were run.</p>
+  <h1>Project Tracker API Test</h1>
+  <p>Run the server first, then open http://localhost:8080/test_client.html</p>
+
+  <p>Token: <input id="token" value="admin-demo-token"></p>
+
+  <h2>Projects</h2>
+
+  <h3>GET /projects</h3>
+  <button onclick="getProjects()">Send</button>
+  <pre id="get-projects-response"></pre>
+
+  <h3>GET /projects/{id}</h3>
+  ID: <input id="get-project-id" value="1" size="4">
+  <button onclick="getProject()">Send</button>
+  <pre id="get-project-response"></pre>
+
+  <h3>POST /projects</h3>
+  Name: <input id="post-project-name" value="Browser Test Project">
+  Description: <input id="post-project-description" value="Made in the browser">
+  <button onclick="postProject()">Send</button>
+  <pre id="post-project-response"></pre>
+
+  <h3>PUT /projects/{id}</h3>
+  ID: <input id="put-project-id" value="1" size="4">
+  Name: <input id="put-project-name" value="Website Redesign v2">
+  Description: <input id="put-project-description" value="Updated in the browser">
+  <button onclick="putProject()">Send</button>
+  <pre id="put-project-response"></pre>
+
+  <h3>DELETE /projects/{id} (token required)</h3>
+  ID: <input id="delete-project-id" value="1" size="4">
+  <button onclick="deleteProject('valid')">With token</button>
+  <button onclick="deleteProject('none')">No token</button>
+  <button onclick="deleteProject('wrong')">Wrong token</button>
+  <pre id="delete-project-response"></pre>
+
+  <hr>
+  <h2>Tasks</h2>
+
+  <h3>GET /projects/{id}/tasks</h3>
+  Project ID: <input id="get-project-tasks-id" value="1" size="4">
+  <button onclick="getProjectTasks()">Send</button>
+  <pre id="get-project-tasks-response"></pre>
+
+  <h3>GET /tasks/{id}</h3>
+  ID: <input id="get-task-id" value="1" size="4">
+  <button onclick="getTask()">Send</button>
+  <pre id="get-task-response"></pre>
+
+  <h3>POST /projects/{id}/tasks</h3>
+  Project ID: <input id="post-task-project-id" value="1" size="4">
+  Title: <input id="post-task-title" value="Browser test task">
+  Status: <input id="post-task-status" value="todo" size="10">
+  Due: <input id="post-task-due" value="2026-12-01" size="10">
+  <button onclick="postTask()">Send</button>
+  <pre id="post-task-response"></pre>
+
+  <h3>PUT /tasks/{id}</h3>
+  ID: <input id="put-task-id" value="1" size="4">
+  Title: <input id="put-task-title" value="Create wireframes">
+  Status: <input id="put-task-status" value="done" size="10">
+  Due: <input id="put-task-due" value="2026-10-01" size="10">
+  <button onclick="putTask()">Send</button>
+  <pre id="put-task-response"></pre>
+
+  <h3>DELETE /tasks/{id} (token required)</h3>
+  ID: <input id="delete-task-id" value="1" size="4">
+  <button onclick="deleteTask('valid')">With token</button>
+  <button onclick="deleteTask('none')">No token</button>
+  <button onclick="deleteTask('wrong')">Wrong token</button>
+  <pre id="delete-task-response"></pre>
+
+  <script>
+    function val(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    // Send request, show status and JSON
+    async function callApi(responseId, method, path, body, tokenMode) {
+      const responseBox = document.getElementById(responseId);
+      const headers = {};
+
+      if (body) headers['Content-Type'] = 'application/json';
+      if (tokenMode === 'valid') headers['Authorization'] = 'Bearer ' + val('token');
+      if (tokenMode === 'wrong') headers['Authorization'] = 'Bearer wrong-token';
+
+      try {
+        const response = await fetch(path, {
+          method: method,
+          headers: headers,
+          body: body ? JSON.stringify(body) : null
+        });
+        const data = await response.json();
+        responseBox.textContent = method + ' ' + path + ' -> ' + response.status + '\n\n' + JSON.stringify(data, null, 2);
+      } catch (error) {
+        responseBox.textContent = 'Error: ' + error.message;
+      }
+    }
+
+    // Projects
+
+    function getProjects() {
+      callApi('get-projects-response', 'GET', '/projects');
+    }
+
+    function getProject() {
+      callApi('get-project-response', 'GET', '/projects/' + val('get-project-id'));
+    }
+
+    function postProject() {
+      callApi('post-project-response', 'POST', '/projects', {
+        name: val('post-project-name'),
+        description: val('post-project-description')
+      });
+    }
+
+    function putProject() {
+      callApi('put-project-response', 'PUT', '/projects/' + val('put-project-id'), {
+        name: val('put-project-name'),
+        description: val('put-project-description')
+      });
+    }
+
+    function deleteProject(tokenMode) {
+      callApi('delete-project-response', 'DELETE', '/projects/' + val('delete-project-id'), null, tokenMode);
+    }
+
+    // Tasks
+
+    function getProjectTasks() {
+      callApi('get-project-tasks-response', 'GET', '/projects/' + val('get-project-tasks-id') + '/tasks');
+    }
+
+    function getTask() {
+      callApi('get-task-response', 'GET', '/tasks/' + val('get-task-id'));
+    }
+
+    function postTask() {
+      callApi('post-task-response', 'POST', '/projects/' + val('post-task-project-id') + '/tasks', {
+        title: val('post-task-title'),
+        status: val('post-task-status'),
+        due_date: val('post-task-due') || null
+      });
+    }
+
+    function putTask() {
+      callApi('put-task-response', 'PUT', '/tasks/' + val('put-task-id'), {
+        title: val('put-task-title'),
+        status: val('put-task-status'),
+        due_date: val('put-task-due') || null
+      });
+    }
+
+    function deleteTask(tokenMode) {
+      callApi('delete-task-response', 'DELETE', '/tasks/' + val('delete-task-id'), null, tokenMode);
+    }
+  </script>
 </body>
+
 </html>

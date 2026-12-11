@@ -1,71 +1,227 @@
 ---
-title: "Deploying the API with Docker and NGINX"
-date: 2026-09-15
-description: "One command builds and starts Laravel, NGINX, and MySQL in Docker"
-draft: false
+marp: true
+theme: default
+paginate: true
 ---
 
-> Format example only. Describe the deployment of your own API.
+# NGINX Deployment
+### Project 1
 
-In Project 1 the API ran behind NGINX on one computer, and every step was typed by hand.
-In Project 2, one command builds and starts the whole stack in Docker.
+Student: Sam Stoeckel
 
-## The Three Containers
+---
 
-```
-Browser :8000 -> nginx :80 -> php (PHP-FPM) :9000 -> mysql :3306
-```
+## Step 1: Install
 
-| Service | Role |
-|---|---|
-| `nginx` | Web server; serves the Laravel `public/` folder and forwards PHP requests |
-| `php` | PHP-FPM; runs the Laravel application |
-| `mysql` | Database; its data is kept in a named volume |
-
-## Start Everything with One Command
-
-Requirements: Docker Desktop. Windows: run the commands from WSL2.
+macOS:
 
 ```bash
-cd code
-bash setup.sh
+brew install nginx php mysql
 ```
 
-## What `setup.sh` Does
-
-1. Checks that Docker and Docker Compose are available.
-2. Copies `env.example` to `code/.env` so Docker Compose can read the MySQL settings.
-3. Builds the images and creates the Laravel project.
-4. Writes the Laravel `.env` file, installs dependencies, and generates the app key.
-5. Installs Sanctum and copies my own files from `api-src/`.
-6. Starts the three containers and waits until MySQL is healthy and nginx and php are running.
-7. Runs the migrations and seeders.
-8. Prints the API URL and how to stop the stack.
-
-The script can be run again safely. It stops with an error if any step fails.
-
-## Check That It Works
+Ubuntu / WSL:
 
 ```bash
-docker compose ps
-curl -H "Accept: application/json" http://localhost:8000/api/students
+sudo apt update
+sudo apt install nginx php-fpm php-mysql mysql-server
 ```
 
-Add your screenshot here: `![Running containers and an API response](/images/docker-ps.png)`
-(save the file in `static/images/`).
+Check the versions: `nginx -v` and `php -v`
 
-## Stop and Reset
+---
+
+## Step 2: Start the Services
+
+macOS:
 
 ```bash
-docker compose down        # stop; the database is kept
-docker compose down -v     # stop and DELETE the database
+brew services start nginx
+brew services start php
+brew services start mysql
 ```
 
-## Common Problems
+Ubuntu / WSL (change `8.3` to your PHP version):
 
-| Symptom | Check |
-|---|---|
-| Port 8000 already in use | Stop the other service, or change the published port in `docker-compose.yml` |
-| Containers do not become healthy | `docker compose logs mysql php nginx` |
-| `502 Bad Gateway` | The `php` container is not running; check its logs |
-| Start over completely | `docker compose down -v`, delete `code/laravel/`, run `bash setup.sh` |
+```bash
+sudo systemctl restart php8.3-fpm
+sudo systemctl restart nginx
+```
+
+---
+
+## Check the Services Are Running
+
+macOS: PHP-FPM listens on port 9000
+
+```bash
+brew services list
+lsof -nP -iTCP:9000 -sTCP:LISTEN
+```
+
+Ubuntu / WSL: PHP-FPM uses a socket file
+
+```bash
+sudo service nginx status
+ls /run/php/
+```
+
+---
+
+## Step 3: Find the Config and Web Root
+
+| | macOS | Ubuntu / WSL |
+|---|---|---|
+| Config | `/opt/homebrew/etc/nginx/nginx.conf` | `/etc/nginx/sites-available/default` |
+| Web root | `/opt/homebrew/var/www` | `/var/www/html` |
+| Port | 8080 | 80 |
+
+Check the config path with `nginx -t` (`sudo nginx -t` on Ubuntu / WSL).
+
+---
+
+## Step 4: macOS
+
+In `/opt/homebrew/etc/nginx/nginx.conf`, inside `http { }`:
+
+```nginx
+server {
+    listen 8080;
+    server_name localhost;
+    root /opt/homebrew/var/www;
+    index index.php index.html index.htm;
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+    location ~ \.php$ {
+        try_files $uri =404;
+        fastcgi_pass 127.0.0.1:9000;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        include fastcgi_params;
+    }
+}
+```
+
+---
+
+## Step 4: Ubuntu / WSL
+
+In `/etc/nginx/sites-available/default`:
+
+```nginx
+server {
+    listen 80;
+    server_name localhost;
+    root /var/www/html;
+    index index.php index.html index.htm;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        try_files $uri =404;
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+    }
+}
+```
+
+---
+
+## Step 5: Copy the API Files
+
+macOS:
+
+```bash
+cp code/index.php code/handlers.php code/db.php code/auth.php \
+   code/test_client.html /opt/homebrew/var/www/
+```
+
+Ubuntu / WSL:
+
+```bash
+sudo cp code/index.php code/handlers.php code/db.php code/auth.php \
+   code/test_client.html /var/www/html/
+```
+
+Copy again after any code change.
+
+---
+
+## Step 6: Set Up the Database
+
+Open MySQL as root: `mysql -u root` (macOS) or `sudo mysql` (Ubuntu / WSL)
+
+```sql
+CREATE DATABASE IF NOT EXISTS project_tracker;
+CREATE USER IF NOT EXISTS 'ase230'@'localhost' IDENTIFIED BY 'ase230pass';
+GRANT SELECT, INSERT, UPDATE, DELETE ON project_tracker.* TO 'ase230'@'localhost';
+```
+
+Load the tables. macOS:
+
+```bash
+mysql -u root project_tracker < code/schema.sql
+```
+
+Ubuntu / WSL:
+
+```bash
+sudo mysql project_tracker < code/schema.sql
+```
+
+---
+
+## Step 7: Test and Reload
+
+macOS:
+
+```bash
+nginx -t
+nginx -s reload
+```
+
+Ubuntu / WSL:
+
+```bash
+sudo nginx -t
+sudo service nginx reload
+```
+
+Always run the test first. A broken config will not load.
+
+---
+
+## Step 8: Check It Works
+
+macOS (port 8080):
+
+```bash
+curl -i http://localhost:8080/projects
+BASE_URL=http://localhost:8080 bash code/test_curl.sh
+```
+
+Ubuntu / WSL (port 80):
+
+```bash
+curl -i http://localhost/projects
+BASE_URL=http://localhost bash code/test_curl.sh
+```
+
+---
+
+## Screen Capture
+
+![NGINX serving the API h:430](nginx_screenshot.png)
+
+---
+
+## References
+
+ASE 230 Module 1, `5_Webserver_using_NGINX`
+
+- *1. Introduction and Installation of NGINX.pdf*: commands pp. 16–17, file locations pp. 18–22, port check pp. 25–26
+- *2. Setting up NGINX for PHP.pdf*: architecture p. 5, PHP-FPM pp. 9–10, server block pp. 11–12, port 9000 p. 13, web root p. 14, Linux pp. 15–18, reload p. 28
+- *3. Advanced NGINX Configuration (Optional).pdf*: `index.php` fallback p. 9
+- Code: `module1/code/5_Webserver_using_NGINX/nginx_mac.conf` and `nginx.conf`

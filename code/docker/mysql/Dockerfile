@@ -1,5 +1,10 @@
-# INCOMPLETE LEARNING EXAMPLE: this Dockerfile builds nothing.
-# TODO: Start from the pinned course-compatible image mysql:8.0.
-# TODO: Decide whether you need a custom image at all; the official image with the
-#       MYSQL_* environment variables may be enough. Explain your choice in your README.
-# Adapt and cite the Module 3 example "1_Docker/4. Containerizing Laravel with Docker".
+FROM mysql:8.0
+
+# Allow remote connections (for Docker networking)
+ENV MYSQL_ROOT_HOST=%
+
+# Minimal configuration for MySQL 8.0 compatibility
+RUN echo '[mysqld]' > /etc/mysql/conf.d/laravel.cnf \
+    && echo 'default-authentication-plugin=mysql_native_password' >> /etc/mysql/conf.d/laravel.cnf
+
+EXPOSE 3306

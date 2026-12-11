@@ -1,105 +1,302 @@
 ---
-title: "Student Management API Tutorial"
-date: 2026-09-15
-description: "How to use the Laravel REST API: endpoints, authentication, and examples"
-draft: false
+marp: true
+theme: default
+paginate: true
 ---
 
-> Format example only. Do not reuse the `students` / `courses` domain. Document your own Project 1 API.
+# API Tutorial
 
-This API manages students and courses with Laravel and MySQL. It has 10 resource endpoints:
-5 for `/api/students` and 5 for `/api/courses`. The two `DELETE` endpoints require a Bearer token.
-It started as a PHP API in Project 1 and now runs in Docker (see the
-[deployment guide](/projects/docker-deployment/)).
+Student: Sam Stoeckel
 
-## Changes from Project 1
+---
 
-| Project 1 (PHP) | Project 2 (Laravel) |
-|---|---|
-| `http://localhost:8080/students` | `http://localhost:8000/api/students` |
-| Fixed token `secret-token-123` | Token from `POST /api/login` (Sanctum) |
-| Plain PHP and SQL | Routes, controllers, and Eloquent models |
+## What It Does
 
-## Endpoints
+Keeps track of **projects** and the **tasks** inside them.
 
-| # | Method | Endpoint | Auth |
-|---|---|---|---|
-| 1 | GET | `/api/students` | none |
-| 2 | GET | `/api/students/{id}` | none |
-| 3 | POST | `/api/students` | none |
-| 4 | PUT | `/api/students/{id}` | none |
-| 5 | DELETE | `/api/students/{id}` | Bearer token |
-| 6 | GET | `/api/courses` | none |
-| 7 | GET | `/api/courses/{id}` | none |
-| 8 | POST | `/api/courses` | none |
-| 9 | PUT | `/api/courses/{id}` | none |
-| 10 | DELETE | `/api/courses/{id}` | Bearer token |
+- Built with PHP and MySQL
+- 10 endpoints: 5 for projects, 5 for tasks
+- 2 endpoints (the DELETEs) need a Bearer token
+
+---
+
+## Endpoints: Projects
+
+| # | Method | Endpoint | What it does | Bearer |
+|---|---|---|---|:---:|
+| 1 | GET | /projects | List all projects | |
+| 2 | GET | /projects/{id} | Get one project | |
+| 3 | POST | /projects | Create a project | |
+| 4 | PUT | /projects/{id} | Update a project | |
+| 5 | DELETE | /projects/{id} | Delete a project | * |
+
+---
+
+## Endpoints: Tasks
+
+| # | Method | Endpoint | What it does | Bearer |
+|---|---|---|---|:---:|
+| 6 | GET | /projects/{id}/tasks | List a project's tasks | |
+| 7 | GET | /tasks/{id} | Get one task | |
+| 8 | POST | /projects/{id}/tasks | Add a task to a project | |
+| 9 | PUT | /tasks/{id} | Update a task | |
+| 10 | DELETE | /tasks/{id} | Delete a task | * |
+
+---
 
 ## Database
 
-Table `students`: id, name, email, major, year.
-Table `courses`: id, title, code, credits.
-The tables are created by migrations and filled by seeders.
+**projects**: `id`, `name`, `description`, `created_at`, `updated_at`
+
+**tasks**: `id`, `project_id`, `title`, `status`, `due_date`, `created_at`, `updated_at`
+
+- `status` is one of `todo`, `in_progress`, `done`
+- `project_id` points to `projects.id`
+- Deleting a project also deletes its tasks
+
+Sample data: 2 projects, 3 tasks (`code/schema.sql`)
+
+---
 
 ## Authentication
 
-Log in with a demo account to receive a token:
+The two DELETE endpoints need this header:
+
+```
+Authorization: Bearer admin-demo-token
+```
+
+| Request | Result |
+|---|---|
+| No header | `401` "Bearer token required" |
+| Wrong token | `401` "Invalid or expired token" |
+| Correct token | Request continues |
+
+The token is checked **before** anything is deleted.
+
+---
+
+## 1. GET /projects
 
 ```bash
-curl -X POST http://localhost:8000/api/login \
-  -H "Accept: application/json" -H "Content-Type: application/json" \
-  -d '{"email":"demo@example.edu","password":"demo-password"}'
-```
-
-Response:
-
-```json
-{"token": "1|abc123..."}
-```
-
-Send the token in the `Authorization` header on protected endpoints.
-A missing or invalid token returns `401`.
-
-## GET /api/students
-
-```bash
-curl -H "Accept: application/json" http://localhost:8000/api/students
-```
-
-```json
-[{"id":1,"name":"Alice Johnson","email":"alice@nku.edu","major":"Computer Science","year":2}]
-```
-
-## POST /api/students
-
-```bash
-curl -X POST http://localhost:8000/api/students \
-  -H "Accept: application/json" -H "Content-Type: application/json" \
-  -d '{"name":"Charlie","email":"charlie@nku.edu","major":"Cybersecurity","year":1}'
+curl http://localhost:8080/projects
 ```
 
 ```json
-{"id":3,"message":"Student created"}
+{
+  "success": true,
+  "data": [
+    { "id": 1, "name": "Website Redesign", "description": "Refresh the company landing page", ... },
+    { "id": 2, "name": "Mobile App", "description": "Build the first version of the iOS app", ... }
+  ],
+  "count": 2
+}
 ```
 
-Invalid input (for example a missing `name`) returns `422` with the validation errors.
+---
 
-## DELETE /api/students/{id} (protected)
+## 2. GET /projects/{id}
 
 ```bash
-curl -X DELETE http://localhost:8000/api/students/1 \
-  -H "Accept: application/json" -H "Authorization: Bearer $TOKEN"
+curl http://localhost:8080/projects/1
 ```
 
-Without a valid token the server returns `401` and the student is not deleted.
+```json
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "name": "Website Redesign",
+    "description": "Refresh the company landing page",
+    "created_at": "2026-10-23 21:21:54",
+    "updated_at": "2026-10-23 21:21:54"
+  }
+}
+```
 
-## The Other Endpoints
+An unknown id returns `404` "Project not found".
 
-`GET`, `PUT`, and `DELETE` by id and the `/api/courses` endpoints follow the same patterns. A finished
-tutorial documents **every** endpoint with a request and a response. The two documentation pages in this
-example show only a few of them.
+---
+
+## 3. POST /projects
+
+```bash
+curl -X POST http://localhost:8080/projects \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Marketing Plan","description":"Q1 campaign ideas"}'
+```
+
+`201 Created`:
+```json
+{
+  "success": true,
+  "message": "Project created",
+  "data": { "id": 3, "name": "Marketing Plan", "description": "Q1 campaign ideas", ... }
+}
+```
+
+`name` is required (max 100 characters). `description` is optional.
+
+---
+
+## 4. PUT /projects/{id}
+
+```bash
+curl -X PUT http://localhost:8080/projects/3 \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Marketing Plan 2027","description":"Updated campaign ideas"}'
+```
+
+```json
+{
+  "success": true,
+  "message": "Project updated",
+  "data": { "id": 3, "name": "Marketing Plan 2027", "description": "Updated campaign ideas", ... }
+}
+```
+
+PUT replaces the whole project, so send every field.
+
+---
+
+## 5. DELETE /projects/{id} (Requires Bearer)
+
+```bash
+curl -X DELETE http://localhost:8080/projects/3 \
+  -H "Authorization: Bearer admin-demo-token"
+```
+
+```json
+{
+  "success": true,
+  "message": "Project deleted",
+  "data": { "id": 3, "name": "Marketing Plan 2027", ... }
+}
+```
+
+The project's tasks are deleted with it.
+
+---
+
+## 6. GET /projects/{id}/tasks
+
+```bash
+curl http://localhost:8080/projects/1/tasks
+```
+
+```json
+{
+  "success": true,
+  "data": [
+    { "id": 1, "project_id": 1, "title": "Create wireframes", "status": "done", "due_date": "2026-10-01", ... },
+    { "id": 2, "project_id": 1, "title": "Write landing page copy", "status": "in_progress", "due_date": "2026-10-15", ... }
+  ],
+  "count": 2
+}
+```
+
+---
+
+## 7. GET /tasks/{id}
+
+```bash
+curl http://localhost:8080/tasks/2
+```
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": 2,
+    "project_id": 1,
+    "title": "Write landing page copy",
+    "status": "in_progress",
+    "due_date": "2026-10-15",
+    ...
+  }
+}
+```
+
+An unknown id returns `404` "Task not found".
+
+---
+
+## 8. POST /projects/{id}/tasks
+
+```bash
+curl -X POST http://localhost:8080/projects/3/tasks \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Draft social posts","status":"todo","due_date":"2026-11-15"}'
+```
+
+`201 Created`:
+```json
+{
+  "success": true,
+  "message": "Task created",
+  "data": { "id": 4, "project_id": 3, "title": "Draft social posts", "status": "todo", "due_date": "2026-11-15", ... }
+}
+```
+
+`title` is required. `status` defaults to `todo`. `due_date` is optional (`YYYY-MM-DD`).
+
+---
+
+## 9. PUT /tasks/{id}
+
+```bash
+curl -X PUT http://localhost:8080/tasks/4 \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Draft social posts","status":"done","due_date":"2026-11-15"}'
+```
+
+```json
+{
+  "success": true,
+  "message": "Task updated",
+  "data": { "id": 4, "project_id": 3, "title": "Draft social posts", "status": "done", ... }
+}
+```
+
+---
+
+## 10. DELETE /tasks/{id} (Requires Bearer)
+
+```bash
+curl -X DELETE http://localhost:8080/tasks/4 \
+  -H "Authorization: Bearer admin-demo-token"
+```
+
+```json
+{
+  "success": true,
+  "message": "Task deleted",
+  "data": { "id": 4, "project_id": 3, "title": "Draft social posts", ... }
+}
+```
+---
 
 ## Testing
 
-- `code/test_curl.sh`: command line tests for all endpoints
-- `http://localhost:8000/test_client.html`: browser test client for all endpoints
+**cURL**: `bash code/test_curl.sh`
+- 20 checks across all 10 endpoints
+- Cleans up the data it creates
+- Ends with `Passed: 20  Failed: 0`
+
+**Browser**: `http://localhost:8080/test_client.html`
+- A Send button for every endpoint
+- DELETE sections have "With token", "No token", and "Wrong token" buttons
+
+---
+
+## References
+
+ASE 230 Module 1
+
+- *2. Connect PHP Server with MySQL.pdf*, pp. 12–13, 16–17
+- *4. PDO Troubleshooting and MySQL (Optional).pdf*, pp. 9–12, 15–19
+- *2. Building REST API Server with PHP and JSON.pdf*, pp. 16, 22
+- *3. Connecting REST API Server to MySQL with PDO.pdf*, pp. 11–12, 14–22
+- *3. Bearer Token Authentication.pdf*, pp. 9–11, 13–14
+- *4. Testing REST API Server.pdf*, pp. 8, 15
+- Code: `6_RestAPI/api/`, `7_Security/Basics/bearer/`
