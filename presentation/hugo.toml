@@ -1,0 +1,6 @@
+baseURL = 'https://example-user.github.io/'
+title = 'Example Student'
+
+[params]
+  github = 'https://github.com/example-user'
+  email = 'example.student@example.edu'
