@@ -1,30 +1,34 @@
+# nginx, php, and mysql containers
+# Ref: 4-1. Containerizing Laravel with Docker.pdf pp. 9-14, 36-43; module3/code/1_Docker/4. Containerizing Laravel with Docker/docker-compose.yml
+name: project-tracker
+
 services:
-  # NGINX Web Server
+  # NGINX web server
   nginx:
     build: ./docker/nginx
     ports:
-      - "8000:80"   # Same host port as the previous PHP + NGINX example: stop that one first
+      - "8000:80"
     volumes:
-      - ./student-api:/var/www/html
+      - ./laravel:/var/www/html
     depends_on:
       - php
     networks:
       - laravel-network
 
-  # PHP-FPM for Laravel
+  # PHP-FPM runs Laravel
   php:
     build: ./docker/php
     volumes:
-      - ./student-api:/var/www/html
+      - ./laravel:/var/www/html
     depends_on:
       mysql:
         condition: service_healthy
     networks:
       - laravel-network
 
-  # MySQL Database (Custom Build)
+  # MySQL 8.0 database
   mysql:
-    build: ./docker/mysql          # Use custom Dockerfile instead of official image
+    build: ./docker/mysql
     environment:
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
       - MYSQL_DATABASE=${MYSQL_DATABASE}

@@ -1,4 +1,5 @@
-# Laravel 13 requires PHP 8.3 or newer (8.3 - 8.5).
+# PHP-FPM image for Laravel
+# Ref: 4-1. Containerizing Laravel with Docker.pdf pp. 27-35; module3/code/1_Docker/4. Containerizing Laravel with Docker/docker/php/Dockerfile
 FROM php:8.4-fpm
 
 # Install system dependencies

@@ -1,3 +1,5 @@
+# NGINX image
+# Ref: 4-1. Containerizing Laravel with Docker.pdf pp. 18-20, 34; module3/code/1_Docker/4. Containerizing Laravel with Docker/docker/nginx/Dockerfile
 FROM nginx:alpine
 
 # Copy NGINX configuration
