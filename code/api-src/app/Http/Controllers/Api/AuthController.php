@@ -1,4 +1,6 @@
 <?php
+// Login and logout with Sanctum tokens
+// Ref: 5-1. Bearer Token APIs.pdf pp. 15-18, 22; 5-3. Testing Bearer Tokens.pdf p. 10; module2/code/1_Laravel/5. Bearer Token APIs/student-api1-5/app/Http/Controllers/Api/AuthController.php
 
 namespace App\Http\Controllers\Api;
 
@@ -7,20 +9,9 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
-/**
- * Auth API Controller - Bearer tokens with Laravel Sanctum
- *
- * Module 1 (PHP)                    Laravel
- * login.php + generateSecureToken() -> login() + createToken()
- * requireAuth()                     -> auth:sanctum middleware
- * (no logout)                       -> logout() revokes the token
- */
 class AuthController extends Controller
 {
-    /**
-     * POST /api/login
-     * Check the password, then issue a Bearer token.
-     */
+    // POST /api/login
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -30,12 +21,12 @@ class AuthController extends Controller
 
         $user = User::where('email', $credentials['email'])->first();
 
-        // Hash::check compares the plain password with the stored hash
+        // Check password
         if (! $user || ! Hash::check($credentials['password'], $user->password)) {
             return response()->json(['message' => 'Invalid email or password'], 401);
         }
 
-        // Token name, abilities ('*' = all), expiration time
+        // Token expires in one hour
         $token = $user->createToken('api-token', ['*'], now()->addHour())->plainTextToken;
 
         return response()->json([
@@ -47,19 +38,8 @@ class AuthController extends Controller
         ]);
     }
 
-    /**
-     * GET /api/me  (protected)
-     * Sanctum found the user that owns the token.
-     */
-    public function me(Request $request)
-    {
-        return response()->json(['user' => $request->user()]);
-    }
-
-    /**
-     * POST /api/logout  (protected)
-     * Delete only the token used in this request.
-     */
+    // POST /api/logout, token required
+    // Delete this token
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();

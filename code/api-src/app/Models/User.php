@@ -1,4 +1,6 @@
 <?php
+// User model
+// Ref: 5-1. Bearer Token APIs.pdf pp. 13-14; module2/code/1_Laravel/5. Bearer Token APIs/student-api1-5/app/Models/User.php
 
 namespace App\Models;
 
