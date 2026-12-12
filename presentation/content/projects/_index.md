@@ -2,4 +2,4 @@
 title: "Projects"
 ---
 
-Each project page explains what the project does and how to run it.
+My ASE 230 Project 2: the Project Tracker API.

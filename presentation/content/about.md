@@ -3,16 +3,10 @@ title: "About"
 draft: false
 ---
 
-I am a student in ASE 230 (Server-Side Web Development). I built a REST API in PHP, rebuilt it
-with Laravel, and deployed it with Docker.
+I am Sam Stoeckel, a student in ASE 230.
 
-## Skills
+In Project 1, I built a REST API for projects and tasks in PHP and MySQL. In Project 2, I rebuilt it with
+Laravel, ran it in Docker, and published this site with Hugo and GitHub Actions.
 
-- **Backend:** PHP, Laravel, Eloquent, MySQL
-- **DevOps:** Docker, NGINX, Git, GitHub Actions
-- **Documentation:** Markdown, Hugo
-
-## Contact
-
-- Email: example.student@example.edu
-- GitHub: [github.com/example-user](https://github.com/example-user)
+- GitHub: [github.com/stoeckels](https://github.com/stoeckels)
+- Code: [github.com/stoeckels/ASE230_Project_2](https://github.com/stoeckels/ASE230_Project_2)
