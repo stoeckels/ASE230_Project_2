@@ -1,6 +1,7 @@
-baseURL = 'https://example-user.github.io/'
-title = 'Example Student'
+# Site settings
+# Ref: 2. Getting Started with Hugo.pdf pp. 5-7; module3/code/2_Hugo/my-portfolio/hugo.toml
+baseURL = 'https://stoeckels.github.io/'
+title = 'Sam Stoeckel'
 
 [params]
-  github = 'https://github.com/example-user'
-  email = 'example.student@example.edu'
+  github = 'https://github.com/stoeckels'

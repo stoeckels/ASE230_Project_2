@@ -1,3 +1,5 @@
+{{/* Page layout */}}
+{{/* Ref: 1. What is Hugo and Why Use It.pdf pp. 5-6; 2. Getting Started with Hugo.pdf p. 5; module3/code/2_Hugo/my-portfolio/layouts/_default/baseof.html */}}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,7 +13,6 @@
     <a class="site-title" href="/">{{ .Site.Title }}</a>
     <nav>
       <a href="/projects/">Projects</a>
-      <a href="/posts/">Blog</a>
       <a href="/about/">About</a>
     </nav>
   </header>
@@ -19,8 +20,7 @@
     {{ block "main" . }}{{ end }}
   </main>
   <footer>
-    <a href="{{ .Site.Params.github }}">GitHub</a> |
-    <a href="mailto:{{ .Site.Params.email }}">Email</a>
+    <a href="{{ .Site.Params.github }}">GitHub</a>
   </footer>
 </body>
 </html>
