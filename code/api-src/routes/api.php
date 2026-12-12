@@ -1,10 +1,30 @@
 <?php
-// INCOMPLETE LEARNING EXAMPLE: no routes are defined.
-// WARNING: Do NOT use the students / courses example domain. Use your own Project 1 domain.
-// The documentation around this file illustrates a finished project's presentation,
-// not working behavior of this stub. Write your own routes.
+// API routes (/api prefix)
+// Ref: 3. Routes and Controllers.pdf pp. 3-7, 11; 4-1. Models and Database.pdf pp. 32-33; 5-1. Bearer Token APIs.pdf pp. 19-21; module2/code/1_Laravel/5. Bearer Token APIs/student-api1-5/routes/api.php
 
-// TODO: Public routes: login, and the read/create/update endpoints of your resources.
-// TODO: Group your protected routes with the Sanctum middleware (auth:sanctum),
-//       including logout and at least 2 protected resource endpoints.
-// TODO: Point each route at a controller method that uses Eloquent models.
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ProjectController;
+use App\Http\Controllers\Api\TaskController;
+use Illuminate\Support\Facades\Route;
+
+// Login (named login so a missing token gives 401, not 500)
+Route::post('/login', [AuthController::class, 'login'])->name('login');
+
+// Projects
+Route::get('/projects', [ProjectController::class, 'index']);
+Route::get('/projects/{project}', [ProjectController::class, 'show']);
+Route::post('/projects', [ProjectController::class, 'store']);
+Route::put('/projects/{project}', [ProjectController::class, 'update']);
+
+// Tasks
+Route::get('/projects/{project}/tasks', [TaskController::class, 'index']);
+Route::get('/tasks/{task}', [TaskController::class, 'show']);
+Route::post('/projects/{project}/tasks', [TaskController::class, 'store']);
+Route::put('/tasks/{task}', [TaskController::class, 'update']);
+
+// Token required
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::delete('/projects/{project}', [ProjectController::class, 'destroy']);
+    Route::delete('/tasks/{task}', [TaskController::class, 'destroy']);
+});
