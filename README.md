@@ -1,147 +1,96 @@
-# Project 2 Example Submission
+# ASE 230 Project 2: Project Tracker
 
-> [!WARNING]
-> **Format reference only.** Do **not** use the `students` / `courses` domain below
-> for your own Project 2. Use the API domain from your own Project 1. Reusing the example
-> domain gives **0% for Project 2 Laravel REST API**.
+My Project 1 REST API for projects and tasks, rebuilt with Laravel, run in Docker with one command, and documented with Hugo and GitHub Actions.
 
-> [!NOTE]
-> **Incomplete learning example.** This folder shows how a Project 2 submission can be organized and
-> documented. The implementation files (`setup.sh`, the Docker files, the Laravel files in
-> `api-src/`, and the tests) are intentionally omitted and marked with TODOs. Running `setup.sh`
-> here stops with an error. The README below, the Hugo pages, and the plan illustrate a finished
-> project; they do not show that this code works. Your README must describe your own **verified**
-> implementation.
+## Links
 
-This example describes a Project 2 submission that rebuilds a 10-endpoint Project 1 API in Laravel,
-deploys it with Docker and NGINX through one script, and publishes its documentation with Hugo and
-GitHub Actions.
-
-## Structure
-
-```
-submission_example/
-├── code/
-│   ├── setup.sh
-│   ├── docker-compose.yml
-│   ├── env.example
-│   ├── docker/
-│   │   ├── nginx/nginx.conf
-│   │   ├── php/Dockerfile
-│   │   └── mysql/Dockerfile
-│   ├── api-src/
-│   │   ├── README.md
-│   │   ├── routes/api.php
-│   │   ├── app/Http/Controllers/Api/AuthController.php
-│   │   └── public/test_client.html
-│   └── test_curl.sh
-├── presentation/
-│   ├── README.md
-│   ├── hugo.toml
-│   └── content/
-│       ├── _index.md
-│       ├── about.md
-│       └── projects/
-│           ├── _index.md
-│           ├── api-tutorial.md
-│           └── docker-deployment.md
-├── plan/
-│   └── plan.md
-├── README.md
-└── project2_rubric_example.md
-```
-
-Files that a finished submission also contains but this example omits:
-
-- `code/api-src/`: models, migrations, seeders, and the other controllers.
-- `presentation/`: `layouts/`, `static/` (CSS and screenshots), `gitignore`, and `github/workflows/hugo.yml` (no leading dots in the ZIP). Take the layouts and the workflow from the Module 3 examples and cite them.
-- Generated folders that are **not** submitted: `code/laravel/` and `presentation/public/`.
+- Code repository: https://github.com/stoeckels/ASE230_Project_2
+- Hugo repository: https://github.com/stoeckels/stoeckels.github.io
+- Published site: https://stoeckels.github.io/
 
 ## Endpoints
 
-All resource endpoints are under `/api`. Login and logout are extra endpoints required for Sanctum.
+`*` means a Bearer token is required.
 
-| # | Method | Endpoint | Auth |
-|---|---|---|---|
-| 1 | GET | /api/students | public |
-| 2 | GET | /api/students/{id} | public |
-| 3 | POST | /api/students | public |
-| 4 | PUT | /api/students/{id} | public |
-| 5 | DELETE | /api/students/{id} | Bearer token |
-| 6 | GET | /api/courses | public |
-| 7 | GET | /api/courses/{id} | public |
-| 8 | POST | /api/courses | public |
-| 9 | PUT | /api/courses/{id} | public |
-| 10 | DELETE | /api/courses/{id} | Bearer token |
-| - | POST | /api/login | public (returns a token) |
-| - | POST | /api/logout | Bearer token |
+| # | Method | Endpoint | Token |
+|---|---|---|:---:|
+| 1 | GET | /api/projects | |
+| 2 | GET | /api/projects/{id} | |
+| 3 | POST | /api/projects | |
+| 4 | PUT | /api/projects/{id} | |
+| 5 | DELETE | /api/projects/{id} | * |
+| 6 | GET | /api/projects/{id}/tasks | |
+| 7 | GET | /api/tasks/{id} | |
+| 8 | POST | /api/projects/{id}/tasks | |
+| 9 | PUT | /api/tasks/{id} | |
+| 10 | DELETE | /api/tasks/{id} | * |
+| - | POST | /api/login | |
+| - | POST | /api/logout | * |
 
-## How to Run
+Changes from Project 1:
 
-Prerequisites: Docker Desktop (Windows: use WSL2/Ubuntu); state the exact version you tested. PHP, Composer, and MySQL are **not** needed on your computer.
+- URLs start with `/api` and use port 8000 (was 8080).
+- The token comes from `POST /api/login` (Sanctum) instead of the fixed `admin-demo-token`.
+- Invalid input returns `422` (was `400`); a bad id returns `404` (was `400` for a non-numeric id).
+- Errors are `{"message": "..."}` (was `{"success": false, "error": "..."}`).
 
-### Step 1: Build and Deploy with One Command
+## Prerequisites
 
-From the **`code/`** directory:
+- Docker Desktop (Windows: use WSL2). PHP, Composer, and MySQL are not needed.
+- Tested on macOS 26.6 with Docker 29.1.3 and Docker Compose 5.0.0.
+- In the containers: Laravel `^13.0`, PHP `8.4-fpm`, MySQL `8.0`.
+
+## Start
 
 ```bash
+cd code
 bash setup.sh
 ```
 
-`setup.sh` copies `env.example` to `code/.env`, builds the images, creates the Laravel project in `code/laravel/`, copies the files from `api-src/`, starts nginx, php, and mysql, and runs the migrations and seeders. It ends by printing the API URL. It is safe to run again.
+The API is at `http://localhost:8000` (for example `http://localhost:8000/api/projects`).
 
-During development, create Laravel files in `code/laravel/` if you use `php artisan make:...`, then copy each completed file to the matching path in `code/api-src/`. `api-src/` is the submitted source of truth; files left only in generated `laravel/` disappear from a fresh setup.
+## Demo Account
 
-This example uses the course-compatible versions: Laravel `^13.0`, PHP `8.4-fpm`, and MySQL `8.0`. A finished submission pins these versions instead of using unversioned `latest` images.
+`demo@projecttracker.test` / `demo-password` (demo values only)
 
-The API is now available at `http://localhost:8000/api/`.
-
-### Step 2: Run Tests
-
-- **Automated cURL tests** (from `code/`):
-  ```bash
-  bash test_curl.sh
-  ```
-- **Browser test client**: open the following address in your browser:
-  ```text
-  http://localhost:8000/test_client.html
-  ```
-  > [!WARNING]
-  > **Never** open `test_client.html` directly from your file manager (`file:///...`). Always access it through `http://localhost:8000/test_client.html` while the stack is running.
-
-Demo account for the login endpoint: `demo@example.edu` / `demo-password` (local classroom use only).
-
-### Step 3: Stop and Reset
+## Testing
 
 ```bash
-docker compose down        # stop; the database is kept
-docker compose down -v     # stop and DELETE the database
+bash test_curl.sh
 ```
 
-## Documentation Site
+Browser: `http://localhost:8000/test_client.html` (click "Log in" first)
 
-The documentation is a Hugo site in `presentation/`, published through GitHub Actions.
-
-- Code repository: `https://github.com/example-user/ase230-project2`
-- Hugo repository: `https://github.com/example-user/example-user.github.io`
-- Published site: `https://example-user.github.io/`
-
-Local preview and build (from `presentation/`):
+## Stop and Reset
 
 ```bash
-hugo server -D      # preview, including drafts
-hugo --minify       # build exactly what is published (no drafts)
+docker compose down        # stop
+docker compose down -v     # stop and delete the database
 ```
 
 ## Sources and Adaptations
 
-This section is required. For each course file you adapted, say what you changed.
+Course files are from the ASE 230 repository (`nkuase/ase230`). Each adapted file has a `Ref:` line at the top.
 
-| Source | What I adapted | What I changed |
+| Course file | My file | What I changed |
 |---|---|---|
-| Module 2 `1_Laravel/5. Bearer Token APIs/run1-5.sh` | Step order of the setup script | Builds my own API from `api-src/`; copies `env.example` to `code/.env` |
-| Module 3 `1_Docker/4. Containerizing Laravel with Docker` | Compose and Docker files | Own service settings, demo environment values, healthcheck |
-| Module 3 `2_Hugo/my-portfolio` | Hugo layouts and CSS | Own pages and content |
-| Module 3 `3_Github_io/3_Github_io_Hugo_Deployment` | `hugo.yml` workflow | Only repository-specific settings |
+| Module 3 `1_Docker/4. Containerizing Laravel with Docker/run1-5-docker.sh` | `code/setup.sh` | Builds `laravel/` from my `api-src/` files; checks Docker; copies `env.example` to `.env`; writes the Laravel `.env` from the `MYSQL_*` values; runs my migrations and seeders |
+| Module 3 `.../docker-compose.yml`, `.env` | `code/docker-compose.yml`, `code/env.example` | Mounts `laravel/`; my database name; no leading dot |
+| Module 3 `.../docker/` (nginx, php, mysql) | `code/docker/` | Unchanged (comments only) |
+| Module 2 `1_Laravel/5. Bearer Token APIs/student-api1-5/` controllers and routes | `ProjectController.php`, `TaskController.php`, `AuthController.php`, `routes/api.php` | My projects and tasks endpoints and rules; only the DELETEs and logout need a token; removed `me()` |
+| Module 2 `student-api1-5/` models, migration, seeders; `2_ORM/Optional/orm-reference/` (Author/Book) | `Project.php`, `Task.php`, `User.php`, migrations, seeders | My tables and Project 1 sample data; `hasMany` / `belongsTo` |
+| Module 2 `4. Models and Database/run1-4.sh`, `5. Bearer Token APIs/run1-5.sh` | `code/setup.sh` | The `.env` edit with `sed` and the file copy loop |
+| Module 3 `2_Hugo/my-portfolio/` | `presentation/` | My config and pages; removed the Blog and Email links |
+| Module 3 `3_Github_io/3_Github_io_Hugo_Deployment/` | `presentation/github/workflows/hugo.yml`, `presentation/gitignore` | Unchanged (comments only) |
 
-Other sources and AI assistance used: list them here.
+PDFs:
+
+- Module 2: *3. Routes and Controllers.pdf* pp. 3–7, 11; *4-1. Models and Database.pdf* pp. 7–15, 22–33; *4-2. run1-4.sh.pdf* pp. 17–22, 30–34; *5-1. Bearer Token APIs.pdf* pp. 13–22; *5-2. run1-5.sh.pdf* pp. 5–6, 10, 12; *5-3. Testing Bearer Tokens.pdf* pp. 5–13; *2. Eloquent Basics.pdf* pp. 5–6, 10; *3-1. (Optional) Advanced Migrations.pdf* pp. 6–7; *3-2. (Optional) Eloquent Relationships and Queries.pdf* pp. 3–5
+- Module 3: *4-1. Containerizing Laravel with Docker.pdf* pp. 9–14, 18–43; *4-2. run1-5-docker.sh.pdf* pp. 5–22; *4-3. Testing Laravel in Docker.pdf* pp. 3, 5–13; *1. What is Hugo and Why Use It.pdf* pp. 5–6; *2. Getting Started with Hugo.pdf* pp. 5–7, 9–11; *4. Github_io_Hugo_Deployment.pdf* pp. 3–6, 11–13
+
+Other sources:
+
+- My Project 1: `test_curl.sh` and `test_client.html` (updated for `/api`, port 8000, and Sanctum), the sample data, and the slides converted to the Hugo API tutorial and deployment pages.
+- My HW4 `plan.md`.
+
+AI assistance: I used AI within the limits of the rubric to assist with debugging portions of the code. I am confident in both the quality of my work and my understanding of the concepts implemented throughout this project.
