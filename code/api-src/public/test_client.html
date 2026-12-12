@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Ref: 4. Testing REST API Server.pdf p. 15; 3. Bearer Token Authentication.pdf p. 14; module1/code/6_RestAPI/api/student_api_test.html -->
+<!-- Ref: 5-3. Testing Bearer Tokens.pdf pp. 11-13; 4-3. Testing Laravel in Docker.pdf p. 13; module3/code/1_Docker/4. Containerizing Laravel with Docker/run1-5-tests/index.html -->
 <html lang="en">
 
 <head>
@@ -23,35 +23,45 @@
 
 <body>
   <h1>Project Tracker API Test</h1>
-  <p>Run the server first, then open http://localhost:8080/test_client.html</p>
+  <p>Run <code>bash setup.sh</code> first, then open http://localhost:8000/test_client.html (not as a file).</p>
 
-  <p>Token: <input id="token" value="admin-demo-token"></p>
+  <h2>Login</h2>
 
+  <h3>POST /api/login</h3>
+  Email: <input id="login-email" value="demo@projecttracker.test">
+  Password: <input id="login-password" value="demo-password">
+  <button onclick="login()">Log in</button>
+  <button onclick="loginWrongPassword()">Wrong password</button>
+  <pre id="login-response"></pre>
+
+  <p>Token: <input id="token" size="50" placeholder="Log in to get a token"></p>
+
+  <hr>
   <h2>Projects</h2>
 
-  <h3>GET /projects</h3>
+  <h3>GET /api/projects</h3>
   <button onclick="getProjects()">Send</button>
   <pre id="get-projects-response"></pre>
 
-  <h3>GET /projects/{id}</h3>
+  <h3>GET /api/projects/{id}</h3>
   ID: <input id="get-project-id" value="1" size="4">
   <button onclick="getProject()">Send</button>
   <pre id="get-project-response"></pre>
 
-  <h3>POST /projects</h3>
+  <h3>POST /api/projects</h3>
   Name: <input id="post-project-name" value="Browser Test Project">
   Description: <input id="post-project-description" value="Made in the browser">
   <button onclick="postProject()">Send</button>
   <pre id="post-project-response"></pre>
 
-  <h3>PUT /projects/{id}</h3>
+  <h3>PUT /api/projects/{id}</h3>
   ID: <input id="put-project-id" value="1" size="4">
   Name: <input id="put-project-name" value="Website Redesign v2">
   Description: <input id="put-project-description" value="Updated in the browser">
   <button onclick="putProject()">Send</button>
   <pre id="put-project-response"></pre>
 
-  <h3>DELETE /projects/{id} (token required)</h3>
+  <h3>DELETE /api/projects/{id} (token required)</h3>
   ID: <input id="delete-project-id" value="1" size="4">
   <button onclick="deleteProject('valid')">With token</button>
   <button onclick="deleteProject('none')">No token</button>
@@ -61,17 +71,17 @@
   <hr>
   <h2>Tasks</h2>
 
-  <h3>GET /projects/{id}/tasks</h3>
+  <h3>GET /api/projects/{id}/tasks</h3>
   Project ID: <input id="get-project-tasks-id" value="1" size="4">
   <button onclick="getProjectTasks()">Send</button>
   <pre id="get-project-tasks-response"></pre>
 
-  <h3>GET /tasks/{id}</h3>
+  <h3>GET /api/tasks/{id}</h3>
   ID: <input id="get-task-id" value="1" size="4">
   <button onclick="getTask()">Send</button>
   <pre id="get-task-response"></pre>
 
-  <h3>POST /projects/{id}/tasks</h3>
+  <h3>POST /api/projects/{id}/tasks</h3>
   Project ID: <input id="post-task-project-id" value="1" size="4">
   Title: <input id="post-task-title" value="Browser test task">
   Status: <input id="post-task-status" value="todo" size="10">
@@ -79,7 +89,7 @@
   <button onclick="postTask()">Send</button>
   <pre id="post-task-response"></pre>
 
-  <h3>PUT /tasks/{id}</h3>
+  <h3>PUT /api/tasks/{id}</h3>
   ID: <input id="put-task-id" value="1" size="4">
   Title: <input id="put-task-title" value="Create wireframes">
   Status: <input id="put-task-status" value="done" size="10">
@@ -87,14 +97,26 @@
   <button onclick="putTask()">Send</button>
   <pre id="put-task-response"></pre>
 
-  <h3>DELETE /tasks/{id} (token required)</h3>
+  <h3>DELETE /api/tasks/{id} (token required)</h3>
   ID: <input id="delete-task-id" value="1" size="4">
   <button onclick="deleteTask('valid')">With token</button>
   <button onclick="deleteTask('none')">No token</button>
   <button onclick="deleteTask('wrong')">Wrong token</button>
   <pre id="delete-task-response"></pre>
 
+  <hr>
+  <h2>Logout</h2>
+
+  <h3>POST /api/logout (token required)</h3>
+  <p>After a logout, the same token gets 401.</p>
+  <button onclick="logout('valid')">With token</button>
+  <button onclick="logout('none')">No token</button>
+  <button onclick="logout('wrong')">Wrong token</button>
+  <pre id="logout-response"></pre>
+
   <script>
+    const API = '/api';
+
     function val(id) {
       return document.getElementById(id).value.trim();
     }
@@ -102,23 +124,50 @@
     // Send request, show status and JSON
     async function callApi(responseId, method, path, body, tokenMode) {
       const responseBox = document.getElementById(responseId);
-      const headers = {};
+      // Ask for JSON
+      const headers = { 'Accept': 'application/json' };
 
       if (body) headers['Content-Type'] = 'application/json';
       if (tokenMode === 'valid') headers['Authorization'] = 'Bearer ' + val('token');
       if (tokenMode === 'wrong') headers['Authorization'] = 'Bearer wrong-token';
 
       try {
-        const response = await fetch(path, {
+        const response = await fetch(API + path, {
           method: method,
           headers: headers,
           body: body ? JSON.stringify(body) : null
         });
         const data = await response.json();
-        responseBox.textContent = method + ' ' + path + ' -> ' + response.status + '\n\n' + JSON.stringify(data, null, 2);
+        responseBox.textContent = method + ' ' + API + path + ' -> ' + response.status + '\n\n' + JSON.stringify(data, null, 2);
+        return data;
       } catch (error) {
         responseBox.textContent = 'Error: ' + error.message;
+        return null;
       }
+    }
+
+    // Login and logout
+
+    async function login() {
+      const data = await callApi('login-response', 'POST', '/login', {
+        email: val('login-email'),
+        password: val('login-password')
+      });
+      // Save token
+      if (data && data.token) {
+        document.getElementById('token').value = data.token;
+      }
+    }
+
+    function loginWrongPassword() {
+      callApi('login-response', 'POST', '/login', {
+        email: val('login-email'),
+        password: 'wrong-password'
+      });
+    }
+
+    function logout(tokenMode) {
+      callApi('logout-response', 'POST', '/logout', null, tokenMode);
     }
 
     // Projects
