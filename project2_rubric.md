@@ -15,11 +15,11 @@
 
 ## Links
 
-- Code repository:
-- Hugo repository (`yourusername.github.io`):
-- Published site URL:
-- ZIP file name and size:
-- Screenshot paths (deployment, Actions run, published site):
+- Code repository: https://github.com/stoeckels/ASE230_Project_2
+- Hugo repository (`yourusername.github.io`): https://github.com/stoeckels/stoeckels.github.io
+- Published site URL: https://stoeckels.github.io/
+- ZIP file name and size: project2.zip, 384 KB
+- Screenshot paths (deployment, Actions run, published site): `presentation/static/images/docker-compose-ps.png`, `presentation/static/images/actions-run.png`, `presentation/static/images/published-site.png`
 
 ---
 
@@ -27,70 +27,70 @@
 
 | Item | Points | Earned |
 |---|---:|---:|
-| At least 10 resource endpoints work, using my own Project 1 domain, with validated input and JSON errors (1.5 each) | 15 | [ /15] |
-| Eloquent models, migrations, and seeders (no raw SQL for application data) | 10 | [ /10] |
-| Sanctum: login and logout work, and at least 2 of the 10 endpoints are protected (`401` for a missing or invalid token) | 10 | [ /10] |
+| At least 10 resource endpoints work, using my own Project 1 domain, with validated input and JSON errors (1.5 each) | 15 | [15/15] |
+| Eloquent models, migrations, and seeders (no raw SQL for application data) | 10 | [10/10] |
+| Sanctum: login and logout work, and at least 2 of the 10 endpoints are protected (`401` for a missing or invalid token) | 10 | [10/10] |
 
-- Errors return JSON with proper status codes (`404`, `422`, ...).
-- Endpoints (and any changes from Project 1):
-- Models and tables:
-- Protected endpoints:
+- Errors return JSON with proper status codes (`404`, `422`, ...). Yes: `404` unknown id, `422` invalid input, `401` missing or invalid token.
+- Endpoints (and any changes from Project 1): the same 10 Project 1 endpoints for projects and tasks, now under `/api` on port 8000. The token comes from `POST /api/login`, invalid input returns `422` (was `400`), and errors are `{"message": "..."}`.
+- Models and tables: `Project` (`projects`) has many `Task` (`tasks`); `User` (`users`) and Sanctum's `personal_access_tokens` for login.
+- Protected endpoints: `DELETE /api/projects/{id}`, `DELETE /api/tasks/{id}` (and `POST /api/logout`).
 
 ## 2. API Tests (10)
 
 | Item | Points | Earned |
 |---|---:|---:|
-| `code/test_curl.sh` tests all endpoints and login, and each protected endpoint with a valid, a missing, and an invalid token | 5 | [ /5] |
-| `code/api-src/public/test_client.html` does the same and is opened through nginx (`http://localhost:8000/test_client.html`), not `file://` | 5 | [ /5] |
+| `code/test_curl.sh` tests all endpoints and login, and each protected endpoint with a valid, a missing, and an invalid token | 5 | [5/5] |
+| `code/api-src/public/test_client.html` does the same and is opened through nginx (`http://localhost:8000/test_client.html`), not `file://` | 5 | [5/5] |
 
 ## 3. Docker, NGINX, and `setup.sh` (25)
 
 | Item | Points | Earned |
 |---|---:|---:|
-| `docker-compose.yml` runs nginx, php (PHP-FPM), and mysql; MySQL has a healthcheck and php waits for it; Laravel `^13.0`, PHP `8.4-fpm`, and MySQL `8.0` are pinned; `env.example` has demo `MYSQL_*` values only, and `setup.sh` creates the Laravel `.env` with matching `DB_*` values; my API responds at `http://localhost:8000` | 8 | [ /8] |
-| `bash setup.sh` builds and starts everything from a fresh copy (no `code/laravel/`, no Docker volumes) and again on the running stack; stops with an error if a step fails; no absolute paths | 10 | [ /10] |
-| Code pushed to a GitHub repository (valid link) | 3 | [ /3] |
-| `README.md` has prerequisites, start, demo account, tests, stop and reset, and **Sources and Adaptations** | 2 | [ /2] |
-| Screenshot shows `docker compose ps` and an API response through nginx | 2 | [ /2] |
+| `docker-compose.yml` runs nginx, php (PHP-FPM), and mysql; MySQL has a healthcheck and php waits for it; Laravel `^13.0`, PHP `8.4-fpm`, and MySQL `8.0` are pinned; `env.example` has demo `MYSQL_*` values only, and `setup.sh` creates the Laravel `.env` with matching `DB_*` values; my API responds at `http://localhost:8000` | 8 | [8/8] |
+| `bash setup.sh` builds and starts everything from a fresh copy (no `code/laravel/`, no Docker volumes) and again on the running stack; stops with an error if a step fails; no absolute paths | 10 | [10/10] |
+| Code pushed to a GitHub repository (valid link) | 3 | [3/3] |
+| `README.md` has prerequisites, start, demo account, tests, stop and reset, and **Sources and Adaptations** | 2 | [2/2] |
+| Screenshot shows `docker compose ps` and an API response through nginx | 2 | [2/2] |
 
-- Docker files:
-- Course example adapted for `setup.sh`:
+- Docker files: `code/docker-compose.yml`, `code/env.example`, `code/docker/php/Dockerfile`, `code/docker/nginx/Dockerfile`, `code/docker/nginx/nginx.conf`, `code/docker/mysql/Dockerfile`
+- Course example adapted for `setup.sh`: `module3/code/1_Docker/4. Containerizing Laravel with Docker/run1-5-docker.sh`
 
 ## 4. Hugo and GitHub Actions (30)
 
 | Item | Points | Earned |
 |---|---:|---:|
-| Project 1 documents converted to Hugo pages: API tutorial (every endpoint with a request and a response) and Deployment (`setup.sh`, three containers, screenshot) | 10 | [ /10] |
-| Home, About, and Projects pages describe **my own work** (no sample names or links) | 5 | [ /5] |
-| Complete Hugo source and `.github/workflows/hugo.yml` are on GitHub; `hugo --minify` builds all pages without `-D` | 10 | [ /10] |
-| Site is published and the required pages are reachable (Actions run and site screenshots) | 3 | [ /3] |
-| A second content change appeared on the live site | 2 | [ /2] |
+| Project 1 documents converted to Hugo pages: API tutorial (every endpoint with a request and a response) and Deployment (`setup.sh`, three containers, screenshot) | 10 | [10/10] |
+| Home, About, and Projects pages describe **my own work** (no sample names or links) | 5 | [5/5] |
+| Complete Hugo source and `.github/workflows/hugo.yml` are on GitHub; `hugo --minify` builds all pages without `-D` | 10 | [10/10] |
+| Site is published and the required pages are reachable (Actions run and site screenshots) | 3 | [3/3] |
+| A second content change appeared on the live site | 2 | [2/2] |
 
-- Page file names:
-- Course workflow adapted:
+- Page file names: `content/_index.md`, `content/about.md`, `content/projects/_index.md`, `content/projects/api-tutorial.md`, `content/projects/docker-deployment.md`
+- Course workflow adapted: `module3/code/3_Github_io/3_Github_io_Hugo_Deployment/workflows/hugo.yml`
 
 ---
 
 ## Final Checklist
 
-- [ ] I completed this project myself and can explain every part, including `setup.sh`.
-- [ ] My API uses my own Project 1 domain, not `students` / `courses`.
-- [ ] I tested `bash setup.sh` in a fresh copy after `docker compose down -v`, and it ended with all three containers running. I ran it a second time on the running stack.
-- [ ] I tested the README instructions exactly as written.
-- [ ] I cited the course files I adapted, other sources, and any AI help in the README.
-- [ ] I pushed both GitHub repositories and verified the published site and a second update.
-- [ ] I copied the contents of `presentation/` to the root of my `yourusername.github.io` repository and renamed `gitignore` to `.gitignore` and `github/` to `.github/` there; `hugo.toml` and `.github/workflows/hugo.yml` are at that repository's root.
-- [ ] I started from a copy of `submission_example/` renamed to `project2/`, and my ZIP contains the folder `project2/` (not `submission_example/`).
-- [ ] My ZIP includes `code/api-src/`, `env.example`, `gitignore`, and `github/workflows/hugo.yml`, and excludes `vendor/`, `node_modules/`, `code/laravel/`, `presentation/public/`, and real secrets.
-- [ ] My ZIP contains **no hidden files** (no names starting with a dot, no `__MACOSX`): `unzip -l project2.zip | grep -E '/\.|__MACOSX'` prints nothing.
-- [ ] I updated my HW4 `plan.md`.
+- [x] I completed this project myself and can explain every part, including `setup.sh`.
+- [x] My API uses my own Project 1 domain, not `students` / `courses`.
+- [x] I tested `bash setup.sh` in a fresh copy after `docker compose down -v`, and it ended with all three containers running. I ran it a second time on the running stack.
+- [x] I tested the README instructions exactly as written.
+- [x] I cited the course files I adapted, other sources, and any AI help in the README.
+- [x] I pushed both GitHub repositories and verified the published site and a second update.
+- [x] I copied the contents of `presentation/` to the root of my `yourusername.github.io` repository and renamed `gitignore` to `.gitignore` and `github/` to `.github/` there; `hugo.toml` and `.github/workflows/hugo.yml` are at that repository's root.
+- [x] I started from a copy of `submission_example/` renamed to `project2/`, and my ZIP contains the folder `project2/` (not `submission_example/`).
+- [x] My ZIP includes `code/api-src/`, `env.example`, `gitignore`, and `github/workflows/hugo.yml`, and excludes `vendor/`, `node_modules/`, `code/laravel/`, `presentation/public/`, and real secrets.
+- [x] My ZIP contains **no hidden files** (no names starting with a dot, no `__MACOSX`): `unzip -l project2.zip | grep -E '/\.|__MACOSX'` prints nothing.
+- [x] I updated my HW4 `plan.md`.
 
 ## Total
 
 | Section | Points | Earned |
 |---|---:|---:|
-| Laravel REST API | 35 | [ /35] |
-| API Tests | 10 | [ /10] |
-| Docker, NGINX, and `setup.sh` | 25 | [ /25] |
-| Hugo and GitHub Actions | 30 | [ /30] |
-| **Total** | **100** | [ /100] |
+| Laravel REST API | 35 | [35/35] |
+| API Tests | 10 | [10/10] |
+| Docker, NGINX, and `setup.sh` | 25 | [25/25] |
+| Hugo and GitHub Actions | 30 | [30/30] |
+| **Total** | **100** | [100/100] |
